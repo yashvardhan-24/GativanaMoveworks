@@ -1,0 +1,57 @@
+-- Synthetic development/preview seed data only.
+-- Business must confirm each service before setting enabled = true in production.
+
+insert into services (slug, name, short_label, summary, description, enabled, sort_order) values
+  ('household', 'Household shifting', 'House Shifting', 'Local and intercity household moves across India.', 'Packing, loading, domestic road transport and unloading for 1 RK through 4+ BHK homes within India.', true, 1),
+  ('office', 'Office relocation', 'Office Shifting', 'Structured moves for offices, desks and equipment.', 'Coordinated relocation planning for small offices and commercial workspaces on domestic road routes.', true, 2),
+  ('bike', 'Bike transportation', 'Bike Transport', 'Two-wheeler relocation on domestic road routes.', 'Dedicated packing and road transport enquiries for motorcycles and scooters across Indian cities.', true, 3),
+  ('car', 'Car transport', 'Car Transport', 'Hatchback, sedan and SUV carrier enquiries.', 'Domestic road carrier enquiries for personal vehicles between Indian cities and states.', true, 4),
+  ('warehouse', 'Warehouse storage', 'Warehouse Storage', 'Short- and long-term storage between moves.', 'Storage enquiries separated by duration and estimated volume before quotation.', true, 5),
+  ('all-india-storage', 'All India storage', 'All India Storage', 'Multi-city storage aligned with interstate moves.', 'Storage planning for households and offices relocating across state lines within India.', true, 6)
+on conflict (slug) do nothing;
+
+insert into locations (city, region, serviceable) values
+  ('Kannauj', 'North, West & Central India', 'confirmed'),
+  ('Delhi', 'North, West & Central India', 'on_request'),
+  ('Jaipur', 'North, West & Central India', 'on_request'),
+  ('Lucknow', 'North, West & Central India', 'on_request'),
+  ('Chandigarh', 'North, West & Central India', 'on_request'),
+  ('Dehradun', 'North, West & Central India', 'on_request'),
+  ('Jammu', 'North, West & Central India', 'on_request'),
+  ('Srinagar', 'North, West & Central India', 'on_request'),
+  ('Agra', 'North, West & Central India', 'on_request'),
+  ('Amritsar', 'North, West & Central India', 'on_request'),
+  ('Kanpur', 'North, West & Central India', 'on_request'),
+  ('Varanasi', 'North, West & Central India', 'on_request'),
+  ('Ahmedabad', 'North, West & Central India', 'on_request'),
+  ('Surat', 'North, West & Central India', 'on_request'),
+  ('Vadodara', 'North, West & Central India', 'on_request'),
+  ('Mumbai', 'North, West & Central India', 'on_request'),
+  ('Pune', 'North, West & Central India', 'on_request'),
+  ('Nashik', 'North, West & Central India', 'on_request'),
+  ('Indore', 'North, West & Central India', 'on_request'),
+  ('Bhopal', 'North, West & Central India', 'on_request'),
+  ('Nagpur', 'North, West & Central India', 'on_request'),
+  ('Raipur', 'North, West & Central India', 'on_request'),
+  ('Bengaluru', 'South, East & North East India', 'on_request'),
+  ('Chennai', 'South, East & North East India', 'on_request'),
+  ('Hyderabad', 'South, East & North East India', 'on_request'),
+  ('Kochi', 'South, East & North East India', 'on_request'),
+  ('Coimbatore', 'South, East & North East India', 'on_request'),
+  ('Madurai', 'South, East & North East India', 'on_request'),
+  ('Mysuru', 'South, East & North East India', 'on_request'),
+  ('Thiruvananthapuram', 'South, East & North East India', 'on_request'),
+  ('Kolkata', 'South, East & North East India', 'on_request'),
+  ('Patna', 'South, East & North East India', 'on_request'),
+  ('Ranchi', 'South, East & North East India', 'on_request'),
+  ('Bhubaneswar', 'South, East & North East India', 'on_request'),
+  ('Guwahati', 'South, East & North East India', 'on_request'),
+  ('Shillong', 'South, East & North East India', 'on_request'),
+  ('Imphal', 'South, East & North East India', 'on_request'),
+  ('Aizawl', 'South, East & North East India', 'on_request'),
+  ('Gangtok', 'South, East & North East India', 'on_request'),
+  ('Itanagar', 'South, East & North East India', 'on_request'),
+  ('Vijayawada', 'South, East & North East India', 'on_request'),
+  ('Visakhapatnam', 'South, East & North East India', 'on_request'),
+  ('Goa', 'South, East & North East India', 'on_request')
+on conflict (city, region) do nothing;

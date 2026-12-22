@@ -1,0 +1,503 @@
+/* True 3D Coverflow Stage + Multi-Layer Diorama Depth CSS */
+
+.gallery3d-shell {
+  position: relative;
+  border-radius: 26px;
+  padding: clamp(28px, 4.5vw, 52px) clamp(16px, 3vw, 40px) 34px;
+  background: radial-gradient(ellipse at 50% 0%, #274867 0%, #102438 56%, #081320 100%);
+  color: #ffffff;
+  overflow: hidden;
+  box-shadow: 0 34px 80px rgba(8, 19, 32, 0.36);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.gallery3d-shell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+      520px circle at 50% 105%,
+      rgba(233, 91, 34, 0.28),
+      transparent 65%
+    ),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent 30%);
+}
+
+.gallery3d-floor {
+  position: absolute;
+  left: -10%;
+  right: -10%;
+  bottom: -48px;
+  height: 220px;
+  pointer-events: none;
+  background-image: linear-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.09) 1px, transparent 1px);
+  background-size: 46px 46px;
+  transform: perspective(650px) rotateX(68deg);
+  mask-image: radial-gradient(ellipse at 50% 35%, black 18%, transparent 72%);
+  opacity: 0.55;
+}
+
+.gallery3d-toolbar {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.gallery3d-toggle {
+  display: inline-flex;
+  background: rgba(255, 255, 255, 0.08);
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.gallery3d-toggle button {
+  border: 0;
+  background: transparent;
+  color: #cfe0ee;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 7px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.gallery3d-toggle button[aria-pressed="true"] {
+  background: var(--orange);
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(233, 91, 34, 0.45);
+}
+
+/* 3D Coverflow Viewport */
+.gallery3d-stage {
+  position: relative;
+  z-index: 3;
+  height: 430px;
+  perspective: 1500px;
+  perspective-origin: 50% 44%;
+  display: grid;
+  place-items: center;
+  user-select: none;
+  touch-action: pan-y;
+}
+
+.gallery3d-camera {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateX(var(--cam-rx, 0deg)) rotateY(var(--cam-ry, 0deg));
+  transition: transform 0.22s ease-out;
+  display: grid;
+  place-items: center;
+}
+
+.g3d-card {
+  position: absolute;
+  width: min(370px, 84vw);
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: #ffffff;
+  color: var(--ink);
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  overflow: visible;
+  transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.55s ease,
+    filter 0.55s ease,
+    box-shadow 0.45s ease,
+    border-color 0.3s ease;
+  will-change: transform, opacity;
+  box-shadow: 0 28px 65px rgba(0, 0, 0, 0.48);
+}
+
+.g3d-card-surface {
+  border-radius: 21px;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  background: #ffffff;
+  position: relative;
+}
+
+.g3d-card-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+  opacity: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.34) 48%,
+    transparent 72%
+  );
+  transition: opacity 0.3s ease, transform 0.28s ease;
+}
+
+.g3d-card-active {
+  border-color: rgba(255, 162, 117, 0.85);
+  box-shadow: 0 42px 96px rgba(0, 0, 0, 0.62), 0 0 0 1px rgba(255, 135, 82, 0.4),
+    0 0 60px rgba(233, 91, 34, 0.28);
+}
+
+.g3d-card-active:hover .g3d-card-glare {
+  opacity: 1;
+}
+
+.g3d-card-active .g3d-hover-bar {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.g3d-shadow-floor {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: -24px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.52), transparent 72%);
+  transform: rotateX(80deg) translateZ(-12px);
+  pointer-events: none;
+}
+
+/* Multi-layer physical Z-depth diorama inside each card */
+.diorama {
+  position: relative;
+  height: 230px;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  perspective: 900px;
+}
+
+.diorama-house {
+  background: linear-gradient(155deg, #fff1e8, #dcf1eb);
+}
+.diorama-office {
+  background: linear-gradient(155deg, #dbe9f8, #fff1e6);
+}
+.diorama-bike {
+  background: linear-gradient(155deg, #10253a, #214563);
+}
+.diorama-storage {
+  background: linear-gradient(155deg, #fff0dd, #e8edf2);
+}
+.diorama-route {
+  background: linear-gradient(155deg, #0d2236, #184f78);
+}
+.diorama-warehouse {
+  background: linear-gradient(155deg, #e7f4ed, #ffeedf);
+}
+
+.diorama-layer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transform-style: preserve-3d;
+  transition: transform 0.3s ease-out;
+}
+
+.diorama-back {
+  transform: translateZ(0px);
+}
+
+.diorama-mid {
+  transform: translateZ(34px);
+}
+
+.diorama-front {
+  transform: translateZ(62px);
+  pointer-events: none;
+}
+
+.g3d-card-active:hover .diorama-mid {
+  transform: translateZ(48px) translateY(-4px);
+}
+
+.g3d-card-active:hover .diorama-front {
+  transform: translateZ(84px) translateY(-6px);
+}
+
+.diorama-svg {
+  width: 88%;
+  height: 88%;
+  filter: drop-shadow(0 20px 24px rgba(16, 36, 56, 0.28));
+}
+
+.diorama-grid-floor {
+  position: absolute;
+  left: -20%;
+  right: -20%;
+  bottom: -18px;
+  height: 96px;
+  background-image: linear-gradient(rgba(23, 47, 70, 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(23, 47, 70, 0.14) 1px, transparent 1px);
+  background-size: 24px 24px;
+  transform: perspective(360px) rotateX(68deg);
+}
+
+.floor-dark {
+  background-image: linear-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+}
+
+.diorama-sun {
+  position: absolute;
+  top: 22px;
+  right: 32px;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffe4b3, #ff9966);
+  opacity: 0.78;
+}
+
+.sun-amber {
+  background: radial-gradient(circle, #fff3c4, #f59e0b);
+}
+.sun-mint {
+  background: radial-gradient(circle, #d6f5ea, #52b798);
+}
+
+.diorama-orb {
+  position: absolute;
+  top: -12px;
+  left: 20px;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  filter: blur(4px);
+  opacity: 0.45;
+}
+
+.orb-blue {
+  background: radial-gradient(circle, #38bdf8, transparent 70%);
+}
+.orb-teal {
+  background: radial-gradient(circle, #2dd4bf, transparent 70%);
+}
+
+.diorama-speed-lines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    -12deg,
+    transparent,
+    transparent 24px,
+    rgba(255, 135, 82, 0.12) 25px,
+    rgba(255, 135, 82, 0.12) 27px
+  );
+}
+
+.diorama-chip {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--navy);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  box-shadow: 0 8px 20px rgba(16, 36, 56, 0.18);
+}
+
+.chip-dark {
+  background: rgba(233, 91, 34, 0.92);
+  color: #ffffff;
+}
+
+.diorama-crate {
+  position: absolute;
+  border-radius: 5px;
+  background: #d99756;
+  border: 2px solid #b57335;
+  box-shadow: 0 8px 14px rgba(16, 36, 56, 0.25);
+}
+
+.crate-a {
+  width: 30px;
+  height: 26px;
+  right: 26px;
+  bottom: 24px;
+}
+
+.crate-b {
+  width: 24px;
+  height: 22px;
+  right: 52px;
+  bottom: 18px;
+  background: #eab97a;
+}
+
+.diorama-float-dot {
+  position: absolute;
+  right: 26px;
+  bottom: 28px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--orange);
+  box-shadow: 0 0 0 8px rgba(233, 91, 34, 0.22);
+}
+
+.g3d-body {
+  padding: 18px 20px 20px;
+}
+
+.g3d-body small {
+  display: block;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--orange);
+  margin-bottom: 4px;
+}
+
+.g3d-body strong {
+  display: block;
+  font-size: 18px;
+  color: var(--navy);
+  margin-bottom: 6px;
+}
+
+.g3d-body p {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.g3d-hover-bar {
+  margin-top: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--orange-hover);
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.24s ease, transform 0.24s ease;
+}
+
+.gallery3d-controls {
+  position: relative;
+  z-index: 6;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  margin-top: 18px;
+  flex-wrap: wrap;
+}
+
+.g3d-arrow {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  font-size: 18px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+
+.g3d-arrow:hover {
+  background: var(--orange);
+  border-color: var(--orange);
+  transform: scale(1.08);
+}
+
+.g3d-dots {
+  display: flex;
+  gap: 8px;
+}
+
+.g3d-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  border: 0;
+  background: rgba(255, 255, 255, 0.28);
+  cursor: pointer;
+  transition: width 0.24s ease, background 0.24s ease;
+}
+
+.g3d-dot[aria-selected="true"] {
+  width: 28px;
+  background: var(--orange);
+}
+
+/* 3D Tunnel Grid mode */
+.gallery3d-tunnel-grid {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
+  perspective: 1400px;
+}
+
+.g3d-tunnel-card {
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 20px;
+  background: #ffffff;
+  color: var(--ink);
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  transform: translate3d(0, var(--ty, 0px), var(--tz, 0px)) rotateX(var(--trx, 0deg))
+    rotateY(var(--try, 0deg));
+  transition: transform 0.26s ease-out, box-shadow 0.28s ease;
+  box-shadow: 0 22px 46px rgba(0, 0, 0, 0.35);
+}
+
+.g3d-tunnel-card:hover {
+  transform: translate3d(0, -10px, 50px) rotateX(0deg) rotateY(0deg) scale(1.03);
+  border-color: var(--orange);
+  box-shadow: 0 34px 70px rgba(0, 0, 0, 0.5);
+}
+
+@media (max-width: 900px) {
+  .gallery3d-tunnel-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .gallery3d-stage {
+    height: 410px;
+  }
+  .gallery3d-tunnel-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery3d-camera,
+  .g3d-card,
+  .g3d-tunnel-card,
+  .diorama-mid,
+  .diorama-front {
+    transform: none !important;
+    transition: none !important;
+  }
+}

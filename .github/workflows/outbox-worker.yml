@@ -1,0 +1,25 @@
+name: Outbox Worker
+
+on:
+  schedule:
+    # Runs every 10 minutes on GitHub Actions free tier
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  dispatch-outbox:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger FastAPI outbox batch
+        env:
+          BACKEND_BASE_URL: ${{ secrets.BACKEND_BASE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$BACKEND_BASE_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "Secrets BACKEND_BASE_URL / CRON_SECRET not configured; skipping."
+            exit 0
+          fi
+          curl -fsS -X POST "${BACKEND_BASE_URL%/}/api/internal/outbox/run" \
+            -H "Authorization: Bearer ${CRON_SECRET}" \
+            -H "Content-Type: application/json" \
+            -d '{"limit": 25}'

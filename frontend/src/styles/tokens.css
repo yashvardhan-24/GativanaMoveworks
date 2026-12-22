@@ -1,0 +1,25 @@
+:root {
+  --navy: #172f46;
+  --navy-deep: #102438;
+  --navy-soft: #263f55;
+  --orange: #e95b22;
+  --orange-hover: #cc4514;
+  --orange-light: #ff8752;
+  --orange-wash: #fff1e8;
+  --green: #187b58;
+  --green-wash: #e9f5ee;
+  --cream: #fff8f3;
+  --surface: #ffffff;
+  --surface-muted: #f6f7f8;
+  --ink: #202b35;
+  --muted: #5c6a75;
+  --line: #e5e9ec;
+  --danger: #b42318;
+  --danger-wash: #fef3f2;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --shadow-card: 0 10px 28px rgba(23, 47, 70, 0.08);
+  --shadow-hero: 0 28px 70px rgba(8, 23, 37, 0.35);
+  --container: min(1160px, calc(100% - 40px));
+}
