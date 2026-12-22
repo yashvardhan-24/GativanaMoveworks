@@ -58,6 +58,30 @@ def send_email(payload: EmailMessagePayload, settings: Settings) -> None:
             raise EmailDeliveryError(f"Resend network error: {type(exc).__name__}") from exc
         return
 
+    if provider == "brevo":
+        if not settings.brevo_api_key:
+            raise EmailDeliveryError("BREVO_API_KEY is not configured")
+        try:
+            response = httpx.post(
+                "https://api.brevo.com/v3/smtp/email",
+                headers={
+                    "api-key": settings.brevo_api_key,
+                    "Content-Type": "application/json",
+                },
+                json={
+                    "sender": {"email": settings.email_from, "name": "Gativana MoveWorks"},
+                    "to": [{"email": payload.to}],
+                    "subject": payload.subject,
+                    "textContent": payload.text_body,
+                },
+                timeout=10.0,
+            )
+            if response.status_code >= 400:
+                raise EmailDeliveryError(f"Brevo returned HTTP {response.status_code}")
+        except httpx.HTTPError as exc:
+            raise EmailDeliveryError(f"Brevo network error: {type(exc).__name__}") from exc
+        return
+
     if provider == "smtp":
         if not settings.smtp_host:
             raise EmailDeliveryError("SMTP_HOST is not configured")
@@ -74,7 +98,7 @@ def send_email(payload: EmailMessagePayload, settings: Settings) -> None:
                     client.login(settings.smtp_username, settings.smtp_password)
                 client.send_message(msg)
         except OSError as exc:
-            raise EmailDeliveryError(f"SMTP error: {type(exc).__name__}") from exc
+            raise EmailDeliveryError(f"SMTP error: {type(exc).__name__} ({exc.errno})") from exc
         return
 
     raise EmailDeliveryError(f"Unsupported email provider: {provider}")

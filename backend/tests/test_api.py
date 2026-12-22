@@ -28,6 +28,7 @@ def test_env(tmp_path: Path):
         bot_protection_mode="disabled",
         email_provider="console",
         cron_secret="test-cron-secret",
+        outbox_instant_dispatch=False,
         rate_limit_enquiry_per_window=5,
         outbox_max_attempts=2,
         outbox_base_backoff_seconds=1,

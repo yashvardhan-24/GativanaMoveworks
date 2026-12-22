@@ -2,13 +2,23 @@ from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile, status
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    File,
+    Form,
+    HTTPException,
+    Request,
+    UploadFile,
+    status,
+)
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.config import Settings, get_settings
-from app.db import get_db
+from app.db import get_db, get_session_factory
 from app.models import Attachment, Enquiry, EnquiryEvent, Location, OutboxEvent, Review, Service
 from app.pricing import calculate_estimate
 from app.rate_limit import enforce_rate_limit
@@ -30,8 +40,15 @@ from app.storage import (
     validate_upload_bytes,
 )
 from app.turnstile import verify_bot_token
+from app.workers.outbox import process_outbox_batch
 
 router = APIRouter(prefix="/api", tags=["public"])
+
+
+def _dispatch_outbox_now(settings: Settings) -> None:
+    """Best-effort immediate delivery after commit; retrying worker handles any failure."""
+    with get_session_factory()() as session:
+        process_outbox_batch(session, settings, limit=10)
 
 
 @router.get("/health")
@@ -79,6 +96,7 @@ def estimate_move(payload: EstimateRequest, db: Session = Depends(get_db)) -> Es
 async def create_enquiry(
     payload: EnquiryCreate,
     request: Request,
+    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
 ) -> EnquiryCreatedResponse:
@@ -171,6 +189,8 @@ async def create_enquiry(
         )
     )
     db.commit()
+    if settings.outbox_instant_dispatch:
+        background_tasks.add_task(_dispatch_outbox_now, settings)
 
     log_event("info", "enquiry.created", request_id=request_id, enquiry_type="move", reference=enquiry.reference)
     return EnquiryCreatedResponse(
@@ -185,6 +205,7 @@ async def create_enquiry(
 async def create_contact_message(
     payload: ContactCreate,
     request: Request,
+    background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
     settings: Settings = Depends(get_settings),
 ) -> EnquiryCreatedResponse:
@@ -240,6 +261,8 @@ async def create_contact_message(
         )
     )
     db.commit()
+    if settings.outbox_instant_dispatch:
+        background_tasks.add_task(_dispatch_outbox_now, settings)
 
     log_event("info", "enquiry.created", request_id=request_id, enquiry_type="contact", reference=enquiry.reference)
     return EnquiryCreatedResponse(

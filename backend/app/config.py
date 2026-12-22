@@ -49,10 +49,11 @@ class Settings(BaseSettings):
     rate_limit_upload_per_window: int = 12
     rate_limit_window_seconds: int = 600
 
-    email_provider: Literal["console", "smtp", "resend"] = "console"
+    email_provider: Literal["console", "smtp", "resend", "brevo"] = "console"
     email_from: str = "noreply@example.local"
     staff_alert_email: str = "ops@example.local"
     resend_api_key: str = ""
+    brevo_api_key: str = ""
     smtp_host: str = ""
     smtp_port: int = 587
     smtp_username: str = ""
@@ -60,6 +61,7 @@ class Settings(BaseSettings):
     smtp_use_tls: bool = True
 
     cron_secret: str = "change-me-cron-secret"
+    outbox_instant_dispatch: bool = True
     outbox_max_attempts: int = 5
     outbox_base_backoff_seconds: int = 60
     outbox_lease_seconds: int = 120
