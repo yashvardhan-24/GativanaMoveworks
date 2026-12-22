@@ -1,12 +1,36 @@
 from __future__ import annotations
 
+import uuid
 from collections.abc import Generator
 
-from sqlalchemy import create_engine, event
+from sqlalchemy import String, TypeDecorator, create_engine, event
+from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.config import get_settings
+
+
+class GUID(TypeDecorator):
+    """Platform-independent UUID type: native UUID on Postgres, VARCHAR(36) on SQLite."""
+
+    impl = String(36)
+    cache_ok = True
+
+    def load_dialect_impl(self, dialect):  # type: ignore[no-untyped-def]
+        if dialect.name == "postgresql":
+            return dialect.type_descriptor(PG_UUID(as_uuid=False))
+        return dialect.type_descriptor(String(36))
+
+    def process_bind_param(self, value, dialect):  # type: ignore[no-untyped-def]
+        if value is None:
+            return None
+        return str(uuid.UUID(str(value)))
+
+    def process_result_value(self, value, dialect):  # type: ignore[no-untyped-def]
+        if value is None:
+            return None
+        return str(value)
 
 
 class Base(DeclarativeBase):

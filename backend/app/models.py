@@ -20,7 +20,7 @@ from sqlalchemy import (
 from sqlalchemy import Enum as SAEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.db import Base
+from app.db import GUID, Base
 
 
 def utcnow() -> datetime:
@@ -44,7 +44,7 @@ ALLOWED_STATUS_TRANSITIONS: dict[str, set[str]] = {
 class Service(Base):
     __tablename__ = "services"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    id: Mapped[str] = mapped_column(GUID(), primary_key=True, default=new_uuid)
     slug: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
     name: Mapped[str] = mapped_column(String(120), nullable=False)
     short_label: Mapped[str] = mapped_column(String(80), nullable=False)
@@ -60,7 +60,7 @@ class Location(Base):
     __tablename__ = "locations"
     __table_args__ = (UniqueConstraint("city", "region", name="uq_locations_city_region"),)
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    id: Mapped[str] = mapped_column(GUID(), primary_key=True, default=new_uuid)
     city: Mapped[str] = mapped_column(String(80), nullable=False)
     state: Mapped[str] = mapped_column(String(80), default="", nullable=False)
     region: Mapped[str] = mapped_column(String(80), nullable=False)
@@ -76,7 +76,7 @@ class Location(Base):
 class StaffRole(Base):
     __tablename__ = "staff_roles"
 
-    auth_user_id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    auth_user_id: Mapped[str] = mapped_column(GUID(), primary_key=True, default=new_uuid)
     email: Mapped[str] = mapped_column(String(180), unique=True, nullable=False)
     display_name: Mapped[str] = mapped_column(String(120), default="", nullable=False)
     role: Mapped[str] = mapped_column(
@@ -95,7 +95,7 @@ class LocalAuthCredential(Base):
     __tablename__ = "local_auth_credentials"
 
     auth_user_id: Mapped[str] = mapped_column(
-        String(36), ForeignKey("staff_roles.auth_user_id", ondelete="CASCADE"), primary_key=True
+        GUID(), ForeignKey("staff_roles.auth_user_id", ondelete="CASCADE"), primary_key=True
     )
     password_hash: Mapped[str] = mapped_column(String(256), nullable=False)
 
@@ -108,14 +108,14 @@ class Enquiry(Base):
         Index("idx_enquiries_service_id", "service_id"),
     )
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    id: Mapped[str] = mapped_column(GUID(), primary_key=True, default=new_uuid)
     reference: Mapped[str] = mapped_column(String(32), unique=True, index=True, nullable=False)
     enquiry_type: Mapped[str] = mapped_column(
         SAEnum("move", "contact", name="enquiry_type", native_enum=True, create_type=False),
         default="move",
         nullable=False,
     )  # move | contact
-    service_id: Mapped[str | None] = mapped_column(String(36), ForeignKey("services.id", ondelete="SET NULL"), nullable=True)
+    service_id: Mapped[str | None] = mapped_column(GUID(), ForeignKey("services.id", ondelete="SET NULL"), nullable=True)
     size: Mapped[str | None] = mapped_column(String(64), nullable=True)
     origin_text: Mapped[str | None] = mapped_column(String(180), nullable=True)
     destination_text: Mapped[str | None] = mapped_column(String(180), nullable=True)
@@ -131,7 +131,7 @@ class Enquiry(Base):
         default="new",
         nullable=False,
     )
-    assigned_to: Mapped[str | None] = mapped_column(String(36), ForeignKey("staff_roles.auth_user_id", ondelete="SET NULL"), nullable=True)
+    assigned_to: Mapped[str | None] = mapped_column(GUID(), ForeignKey("staff_roles.auth_user_id", ondelete="SET NULL"), nullable=True)
     idempotency_key: Mapped[str | None] = mapped_column(String(128), unique=True, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
@@ -147,9 +147,9 @@ class EnquiryEvent(Base):
     __tablename__ = "enquiry_events"
     __table_args__ = (Index("idx_enquiry_events_enquiry_created", "enquiry_id", "created_at"),)
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
-    enquiry_id: Mapped[str] = mapped_column(String(36), ForeignKey("enquiries.id", ondelete="CASCADE"), nullable=False)
-    actor_id: Mapped[str | None] = mapped_column(String(36), ForeignKey("staff_roles.auth_user_id", ondelete="SET NULL"), nullable=True)
+    id: Mapped[str] = mapped_column(GUID(), primary_key=True, default=new_uuid)
+    enquiry_id: Mapped[str] = mapped_column(GUID(), ForeignKey("enquiries.id", ondelete="CASCADE"), nullable=False)
+    actor_id: Mapped[str | None] = mapped_column(GUID(), ForeignKey("staff_roles.auth_user_id", ondelete="SET NULL"), nullable=True)
     event_type: Mapped[str] = mapped_column(String(64), nullable=False)
     note: Mapped[str | None] = mapped_column(Text, nullable=True)
     event_metadata: Mapped[dict] = mapped_column("metadata", JSON, default=dict, nullable=False)
@@ -166,8 +166,8 @@ class Quote(Base):
         CheckConstraint("high_paise >= low_paise", name="ck_quotes_high_ge_low"),
     )
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
-    enquiry_id: Mapped[str] = mapped_column(String(36), ForeignKey("enquiries.id", ondelete="CASCADE"), nullable=False)
+    id: Mapped[str] = mapped_column(GUID(), primary_key=True, default=new_uuid)
+    enquiry_id: Mapped[str] = mapped_column(GUID(), ForeignKey("enquiries.id", ondelete="CASCADE"), nullable=False)
     revision: Mapped[int] = mapped_column(Integer, nullable=False)
     currency: Mapped[str] = mapped_column(String(3), default="INR", nullable=False)
     low_paise: Mapped[int] = mapped_column(BigInteger, nullable=False)
@@ -175,7 +175,7 @@ class Quote(Base):
     line_items: Mapped[list] = mapped_column(JSON, default=list, nullable=False)
     assumptions: Mapped[str | None] = mapped_column(Text, nullable=True)
     valid_until: Mapped[date | None] = mapped_column(Date, nullable=True)
-    approved_by: Mapped[str] = mapped_column(String(36), ForeignKey("staff_roles.auth_user_id"), nullable=False)
+    approved_by: Mapped[str] = mapped_column(GUID(), ForeignKey("staff_roles.auth_user_id"), nullable=False)
     sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
 
@@ -186,13 +186,13 @@ class RateCard(Base):
     __tablename__ = "rate_cards"
     __table_args__ = (UniqueConstraint("service_id", "version", name="uq_rate_cards_service_version"),)
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
-    service_id: Mapped[str] = mapped_column(String(36), ForeignKey("services.id", ondelete="CASCADE"), nullable=False)
+    id: Mapped[str] = mapped_column(GUID(), primary_key=True, default=new_uuid)
+    service_id: Mapped[str] = mapped_column(GUID(), ForeignKey("services.id", ondelete="CASCADE"), nullable=False)
     version: Mapped[str] = mapped_column(String(32), nullable=False)
     effective_from: Mapped[date] = mapped_column(Date, nullable=False)
     effective_to: Mapped[date | None] = mapped_column(Date, nullable=True)
     rules: Mapped[dict] = mapped_column(JSON, nullable=False)
-    approved_by: Mapped[str | None] = mapped_column(String(36), ForeignKey("staff_roles.auth_user_id"), nullable=True)
+    approved_by: Mapped[str | None] = mapped_column(GUID(), ForeignKey("staff_roles.auth_user_id"), nullable=True)
     active: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
 
@@ -200,8 +200,8 @@ class RateCard(Base):
 class Attachment(Base):
     __tablename__ = "attachments"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
-    enquiry_id: Mapped[str | None] = mapped_column(String(36), ForeignKey("enquiries.id", ondelete="CASCADE"), nullable=True)
+    id: Mapped[str] = mapped_column(GUID(), primary_key=True, default=new_uuid)
+    enquiry_id: Mapped[str | None] = mapped_column(GUID(), ForeignKey("enquiries.id", ondelete="CASCADE"), nullable=True)
     object_key: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)
     original_filename: Mapped[str] = mapped_column(String(180), nullable=False)
     content_type: Mapped[str] = mapped_column(String(64), nullable=False)
@@ -221,9 +221,9 @@ class OutboxEvent(Base):
     __tablename__ = "outbox"
     __table_args__ = (Index("idx_outbox_due", "status", "next_attempt_at"),)
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    id: Mapped[str] = mapped_column(GUID(), primary_key=True, default=new_uuid)
     event_type: Mapped[str] = mapped_column(String(64), nullable=False)
-    entity_id: Mapped[str] = mapped_column(String(36), nullable=False)
+    entity_id: Mapped[str] = mapped_column(GUID(), nullable=False)
     payload: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
     dedupe_key: Mapped[str] = mapped_column(String(180), unique=True, nullable=False)
     status: Mapped[str] = mapped_column(
@@ -244,9 +244,9 @@ class OutboxEvent(Base):
 class Review(Base):
     __tablename__ = "reviews"
 
-    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=new_uuid)
+    id: Mapped[str] = mapped_column(GUID(), primary_key=True, default=new_uuid)
     display_name: Mapped[str] = mapped_column(String(80), nullable=False)
-    service_id: Mapped[str | None] = mapped_column(String(36), ForeignKey("services.id", ondelete="SET NULL"), nullable=True)
+    service_id: Mapped[str | None] = mapped_column(GUID(), ForeignKey("services.id", ondelete="SET NULL"), nullable=True)
     rating: Mapped[int] = mapped_column(Integer, nullable=False)
     body: Mapped[str] = mapped_column(Text, nullable=False)
     consent_granted: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
