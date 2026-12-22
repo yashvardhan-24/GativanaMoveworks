@@ -207,7 +207,7 @@ async def get_enquiry_detail(
                 download_url = f"/api/admin/attachments/{att.id}/file"
         attachments_out.append(
             AttachmentOut(
-                id=att.id,
+                id=str(att.id),
                 original_filename=att.original_filename,
                 content_type=att.content_type,
                 size_bytes=att.size_bytes,
@@ -368,8 +368,8 @@ def send_quote(
     db.add(
         OutboxEvent(
             event_type="quote.sent",
-            entity_id=quote.id,
-            payload={"quote_id": quote.id, "enquiry_id": enquiry.id, "revision": quote.revision},
+            entity_id=str(quote.id),
+            payload={"quote_id": str(quote.id), "enquiry_id": str(enquiry.id), "revision": quote.revision},
             dedupe_key=dedupe_key,
             max_attempts=settings.outbox_max_attempts,
         )
@@ -379,11 +379,11 @@ def send_quote(
             enquiry_id=enquiry.id,
             actor_id=staff.auth_user_id,
             event_type="quote.send_queued",
-            event_metadata={"revision": quote.revision, "quote_id": quote.id},
+            event_metadata={"revision": quote.revision, "quote_id": str(quote.id)},
         )
     )
     db.commit()
-    return {"status": "queued", "quote_id": quote.id, "sent_at": now.isoformat()}
+    return {"status": "queued", "quote_id": str(quote.id), "sent_at": now.isoformat()}
 
 
 @admin_router.get("/attachments/{attachment_id}/file")

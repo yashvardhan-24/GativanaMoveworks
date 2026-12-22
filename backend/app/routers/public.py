@@ -164,8 +164,8 @@ async def create_enquiry(
     db.add(
         OutboxEvent(
             event_type="enquiry.created",
-            entity_id=enquiry.id,
-            payload={"enquiry_id": enquiry.id, "reference": enquiry.reference, "enquiry_type": "move"},
+            entity_id=str(enquiry.id),
+            payload={"enquiry_id": str(enquiry.id), "reference": enquiry.reference, "enquiry_type": "move"},
             dedupe_key=f"enquiry.created:{enquiry.id}",
             max_attempts=settings.outbox_max_attempts,
         )
@@ -233,8 +233,8 @@ async def create_contact_message(
     db.add(
         OutboxEvent(
             event_type="enquiry.created",
-            entity_id=enquiry.id,
-            payload={"enquiry_id": enquiry.id, "reference": enquiry.reference, "enquiry_type": "contact"},
+            entity_id=str(enquiry.id),
+            payload={"enquiry_id": str(enquiry.id), "reference": enquiry.reference, "enquiry_type": "contact"},
             dedupe_key=f"enquiry.created:{enquiry.id}",
             max_attempts=settings.outbox_max_attempts,
         )
@@ -285,7 +285,7 @@ async def upload_enquiry_photo(
     db.commit()
 
     return {
-        "attachment_id": attachment.id,
+        "attachment_id": str(attachment.id),
         "original_filename": attachment.original_filename,
         "size_bytes": attachment.size_bytes,
         "scan_status": attachment.scan_status,

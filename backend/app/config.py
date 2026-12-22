@@ -76,7 +76,11 @@ class Settings(BaseSettings):
 
     @property
     def cors_origins(self) -> list[str]:
-        return [origin.strip().rstrip("/") for origin in self.allowed_origins.split(",") if origin.strip()]
+        return [
+            origin.strip().strip("\"'").rstrip("/")
+            for origin in self.allowed_origins.split(",")
+            if origin.strip().strip("\"'")
+        ]
 
     @property
     def is_production(self) -> bool:

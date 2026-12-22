@@ -1,10 +1,26 @@
 from __future__ import annotations
 
 import re
+import uuid
 from datetime import date, datetime
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
+from pydantic import (
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    EmailStr,
+    Field,
+    field_validator,
+    model_validator,
+)
+
+
+def _coerce_uuid_str(value: Any) -> Any:
+    return str(value) if isinstance(value, uuid.UUID) else value
+
+
+UUIDStr = Annotated[str, BeforeValidator(_coerce_uuid_str)]
 
 PHONE_RE = re.compile(r"^[0-9+\-\s()]{7,20}$")
 ALLOWED_ENQUIRY_STATUSES = ("new", "reviewing", "quoted", "accepted", "declined", "closed")
@@ -18,7 +34,7 @@ class StrictModel(BaseModel):
 class ServiceOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    id: str
+    id: UUIDStr
     slug: str
     name: str
     short_label: str
@@ -31,7 +47,7 @@ class ServiceOut(BaseModel):
 class LocationOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    id: str
+    id: UUIDStr
     city: str
     state: str
     region: str
@@ -41,7 +57,7 @@ class LocationOut(BaseModel):
 class ReviewOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    id: str
+    id: UUIDStr
     display_name: str
     rating: int
     body: str
@@ -142,7 +158,7 @@ class LoginRequest(StrictModel):
 class StaffOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    auth_user_id: str
+    auth_user_id: UUIDStr
     email: str
     display_name: str
     role: str
@@ -187,8 +203,8 @@ class QuoteCreateRequest(StrictModel):
 class QuoteOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    id: str
-    enquiry_id: str
+    id: UUIDStr
+    enquiry_id: UUIDStr
     revision: int
     currency: str
     low_paise: int
@@ -196,7 +212,7 @@ class QuoteOut(BaseModel):
     line_items: list[dict[str, Any]]
     assumptions: str | None
     valid_until: date | None
-    approved_by: str
+    approved_by: UUIDStr
     sent_at: datetime | None
     created_at: datetime
 
@@ -204,8 +220,8 @@ class QuoteOut(BaseModel):
 class EnquiryEventOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    id: str
-    actor_id: str | None
+    id: UUIDStr
+    actor_id: UUIDStr | None
     event_type: str
     note: str | None
     event_metadata: dict[str, Any]
@@ -215,7 +231,7 @@ class EnquiryEventOut(BaseModel):
 class AttachmentOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    id: str
+    id: UUIDStr
     original_filename: str
     content_type: str
     size_bytes: int
@@ -226,7 +242,7 @@ class AttachmentOut(BaseModel):
 
 
 class EnquirySummaryOut(BaseModel):
-    id: str
+    id: UUIDStr
     reference: str
     enquiry_type: str
     service_slug: str | None
@@ -239,7 +255,7 @@ class EnquirySummaryOut(BaseModel):
     phone: str | None
     email: str | None
     status: str
-    assigned_to: str | None
+    assigned_to: UUIDStr | None
     assigned_name: str | None
     created_at: datetime
     updated_at: datetime
@@ -264,9 +280,9 @@ class PaginatedEnquiriesOut(BaseModel):
 class OutboxItemOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
-    id: str
+    id: UUIDStr
     event_type: str
-    entity_id: str
+    entity_id: UUIDStr
     status: str
     attempt_count: int
     max_attempts: int
