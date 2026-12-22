@@ -44,6 +44,9 @@ export const metadata: Metadata = {
     "intercity moving quote",
   ],
   applicationName: siteConfig.businessName,
+  verification: {
+    google: "lVsG242OIHJG0etFELg3TpRU6gbUxTz6_n6Ko6k1BG8",
+  },
   alternates: {
     canonical: siteConfig.siteUrl,
   },
